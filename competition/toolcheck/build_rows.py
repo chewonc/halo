@@ -98,6 +98,7 @@ def main() -> None:
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--fraction", type=float, default=1.0, help="keep this share of the rows (control runs)")
+    parser.add_argument("--only", choices=("verdict", "call"), help="keep one kind of row (ablation runs)")
     parser.add_argument("--shuffle-labels", action="store_true", help="permute the verdict letters (control run)")
     args = parser.parse_args()
     rng = random.Random(args.seed)
@@ -137,6 +138,8 @@ def main() -> None:
 
     rng.shuffle(rows)
     rows = rows[: round(args.fraction * len(rows))]
+    if args.only:
+        rows = [row for row in rows if row["kind"] == args.only]
     if args.shuffle_labels:
         verdict_rows = [row for row in rows if row["kind"] == "verdict"]
         letters = [row["verdict"] for row in verdict_rows]

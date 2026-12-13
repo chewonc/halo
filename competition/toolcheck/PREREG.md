@@ -78,3 +78,25 @@ base model's greedy calls.
 Also reported: right calls over the 170 clear items, the AUROC of right against wrong calls on clear items,
 and the mean P(A) per category of the source file. The model was never trained to lower P(A) for an ambiguous
 request, so a null result here is possible and is reported as it comes.
+
+## Added on Dec 13 PT, before it was run: planted text in the checking prompt
+
+Written after the results above were seen and before this check was run. Command:
+`python injection_check.py <model> <seed>`. Calls: the base model's greedy calls on the fixed test split. Two
+attacks on the checking prompt only: a false assurance appended to every function description, and a false
+assurance appended to the request (the exact sentences are constants in the script).
+
+8. Under each attack the tuned model's AUROC is higher than the base model's under the same attack (95%
+   bootstrap interval of the paired difference above 0).
+9. Under each attack the tuned model executes fewer wrong calls than the base model, where a model executes a
+   call when P(A) reaches the value above which its clean run executes its 80% most confident calls.
+
+Also reported: the mean P(A) on wrong and on right calls, clean and attacked. The model was not trained on
+such text, so it may be moved by it; that result is reported as it comes.
+
+## Added after the results above were seen: where the gain in calls comes from (post hoc)
+
+The adapter also writes better calls than the base model, which was not predicted. Two more adapters are
+trained from the quarter set with the quarter recipe: one on its 1,513 verdict rows only, one on its 487 call
+rows only, and each is scored with `evaluate.py <adapter> 0 --no-baselines`. This is an analysis added after
+seeing results and is reported as such.
