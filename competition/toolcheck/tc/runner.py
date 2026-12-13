@@ -7,6 +7,7 @@ on top of it, so one process can score the base model and the tuned one on the s
 import contextlib
 import json
 import logging
+from pathlib import Path
 
 import torch
 from huggingface_hub import hf_hub_download
@@ -20,11 +21,13 @@ logger = logging.getLogger(__name__)
 
 
 def resolve_base_model(model_id: str) -> tuple[str, str | None]:
-    """`(base model, adapter)`: a repository holding `adapter_config.json` is an adapter on the base it names."""
+    """`(base model, adapter)`: a repository or folder holding `adapter_config.json` is an adapter on its base."""
+    local = Path(model_id) / "adapter_config.json"
     try:
-        with open(hf_hub_download(model_id, "adapter_config.json"), encoding="utf-8") as handle:
+        path = local if Path(model_id).is_dir() else hf_hub_download(model_id, "adapter_config.json")
+        with open(path, encoding="utf-8") as handle:
             return json.load(handle)["base_model_name_or_path"], model_id
-    except EntryNotFoundError:
+    except (EntryNotFoundError, FileNotFoundError):
         return model_id, None
 
 
