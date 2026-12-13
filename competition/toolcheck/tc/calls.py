@@ -33,7 +33,7 @@ def sanitize_name(name: str) -> str:
 def _literal(node: ast.expr):
     try:
         return ast.literal_eval(node)
-    except (ValueError, SyntaxError):
+    except (ValueError, SyntaxError, TypeError, RecursionError):
         if isinstance(node, ast.Name):
             return _BARE_WORDS.get(node.id.lower(), node.id)
         return ast.unparse(node)

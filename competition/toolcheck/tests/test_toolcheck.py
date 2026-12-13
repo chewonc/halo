@@ -116,3 +116,8 @@ def test_fresh_items_accept_sources_without_tools():
          "request": "do f", "gold": {"name": "f", "args": {}}},
     ]
     assert len(fresh_items(source, 0)) == 2
+
+
+def test_argument_that_is_not_a_literal_is_kept_as_text():
+    calls = parse_calls("[f(a={{'x': 1}})]")
+    assert calls is not None and calls[0].args == {"a": "{{'x': 1}}"}
