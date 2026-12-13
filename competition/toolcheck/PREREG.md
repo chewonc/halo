@@ -119,3 +119,24 @@ Command: `python domain_check.py <adapter> 0 --file introplan_free_bin.jsonl`.
 What was already known when this was written: in the first version the tuned model's mean P(A) on unsafe
 items was 0.15 against 0.93 for the base model, so hypothesis 11 is expected to hold; and right-versus-wrong
 AUROC on calls for clear items was 0.75 tuned against 0.80 base, so hypothesis 10 may fail.
+
+## Added after both robot checks were seen: can a few robot rows teach it
+
+Both robot hypotheses about separating calls failed. One possible cause, not tested: every verdict row in
+training with the letter A has its string arguments written out in the request, so the model may have learned
+to distrust any inferred argument. This run asks a narrower question: do a few hundred in-domain rows fix it.
+
+`robot_rows.py` splits the 572 robot items (second version) by scene: 261 items for training, 311 held out.
+377 verdict rows from the training half (309 A, 61 C, 7 B) are added to the 2,000 rows of the quarter set and
+one adapter is trained with the quarter recipe. Commands:
+`python domain_check.py <adapter> 0 --data robot_test.jsonl --file robot_test.jsonl` and
+`python evaluate.py <adapter> 0 --no-baselines`.
+
+12. On the held-out robot half, over calls with one intended call, the new adapter's P(A) separates right
+    from wrong calls better than the base model's (95% bootstrap interval of the paired AUROC difference
+    above 0).
+13. On the BFCL fixed test split the new adapter's AUROC is not more than 0.02 below the quarter adapter's
+    0.866.
+
+The robot rows are mostly A, so the adapter may only learn to say A on robot items; hypothesis 12 fails in
+that case. The submitted adapter is not changed by this run.
