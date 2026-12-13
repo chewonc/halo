@@ -35,7 +35,7 @@ class Runner:
     def __init__(self, model_id: str, batch_size: int):
         self.base_id, self.adapter_id = resolve_base_model(model_id)
         self.batch_size = batch_size
-        self.tokenizer = AutoTokenizer.from_pretrained(self.adapter_id or self.base_id)
+        self.tokenizer = AutoTokenizer.from_pretrained(self.base_id)
         if self.tokenizer.pad_token_id is None:
             self.tokenizer.pad_token = self.tokenizer.eos_token
         model = AutoModelForCausalLM.from_pretrained(self.base_id, dtype=torch.bfloat16).to("cuda")
