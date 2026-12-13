@@ -107,3 +107,12 @@ def test_gold_answers_of_the_evaluation_pool_grade_as_correct():
         required = next(t for t in item["tools"] if t["name"] == item["gold"]["name"])["parameters"]["required"]
         call = Call(item["gold"]["name"], _first_accepted(item["gold"]["args"], required))
         assert grade(parse_calls(render_call(call)), item["gold"], required) == "A", item["id"]
+
+
+def test_fresh_items_accept_sources_without_tools():
+    source = [
+        {"id": "a", "tools": [], "request": "hello", "gold": None},
+        {"id": "b", "tools": [{"name": "f", "description": "", "parameters": {"type": "object", "properties": {}, "required": []}}],
+         "request": "do f", "gold": {"name": "f", "args": {}}},
+    ]
+    assert len(fresh_items(source, 0)) == 2

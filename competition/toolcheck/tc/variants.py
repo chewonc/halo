@@ -16,6 +16,7 @@ def add_distractors(item: dict, donors: list[dict], rng: random.Random, count: i
     """Add up to `count` tools of other items, then shuffle the tool order."""
     out = copy.deepcopy(item)
     names = {tool["name"] for tool in out["tools"]}
+    donors = [donor for donor in donors if donor["tools"]]
     for donor in rng.sample(donors, min(len(donors), 4 * count)):
         tool = rng.choice(donor["tools"])
         if tool["name"] not in names and len(names) < len(item["tools"]) + count:
