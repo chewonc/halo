@@ -44,7 +44,8 @@ def _to_item(row: dict, category: str, answer: dict | None) -> dict | None:
             return None
         ((name, args),) = answer["ground_truth"][0].items()
         gold = {"name": name, "args": args}
-        if name not in {t["name"] for t in tools}:
+        # A parameter with no accepted value at all can never be graded as right.
+        if name not in {t["name"] for t in tools} or any(not accepted for accepted in args.values()):
             return None
     return {
         "id": row["id"],
