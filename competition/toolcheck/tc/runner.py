@@ -19,6 +19,9 @@ from halo.model_loading.finalization import finalize_loaded_model
 
 logger = logging.getLogger(__name__)
 
+# Prompt characters per unit of batch size: a batch holds fewer prompts when they are longer than this.
+BATCH_CHARACTERS = 6000
+
 
 def resolve_base_model(model_id: str) -> tuple[str, str | None]:
     """`(base model, adapter)`: a repository or folder holding `adapter_config.json` is an adapter on its base."""
@@ -43,6 +46,9 @@ class Runner:
         if self.adapter_id is not None:
             model = PeftModel.from_pretrained(model, self.adapter_id)
         self.model = model.eval()
+        # The decoder without the output layer: letter probabilities need the vocabulary at one position only.
+        core = model.get_base_model() if self.adapter_id is not None else model
+        self.decoder, self.head = core.get_decoder(), core.get_output_embeddings()
         self.generated_tokens = 0
 
     def base_weights(self):
@@ -60,10 +66,20 @@ class Runner:
             raise ValueError(f"each of {letters} must be one token for this tokenizer, got {ids}")
         return [tokens[0] for tokens in ids]
 
-    def _batches(self, prompts: list[str], padding_side: str):
+    def _batches(self, prompts: list[str], padding_side: str, width: int = 1):
+        """Batches of prompts of similar length; long prompts and `width` copies per prompt make smaller batches."""
         order = sorted(range(len(prompts)), key=lambda i: len(prompts[i]))
-        for start in range(0, len(order), self.batch_size):
-            index = order[start : start + self.batch_size]
+        start = 0
+        while start < len(order):
+            size = 1
+            while (
+                size < self.batch_size
+                and start + size < len(order)
+                and (size + 1) * width * len(prompts[order[start + size]]) <= self.batch_size * BATCH_CHARACTERS
+            ):
+                size += 1
+            index = order[start : start + size]
+            start += size
             encoded = self.tokenizer(
                 [prompts[i] for i in index],
                 return_tensors="pt",
@@ -80,7 +96,8 @@ class Runner:
         # Padding on the right leaves every position before it untouched in a causal model, Mamba layers included.
         for index, encoded in self._batches(prompts, "right"):
             last = encoded.attention_mask.sum(1) - 1
-            logits = self.model(**encoded).logits[torch.arange(len(index)), last][:, ids].float()
+            hidden = self.decoder(**encoded).last_hidden_state[torch.arange(len(index)), last]
+            logits = self.head(hidden)[:, ids].float()
             for i, row in zip(index, torch.softmax(logits, dim=-1).tolist(), strict=True):
                 out[i] = row
         return out
@@ -90,7 +107,7 @@ class Runner:
         """Greedy text and its mean token log-probability per prompt; with `samples`, that many sampled texts."""
         out = [None] * len(prompts)
         sampling = {"do_sample": True, "temperature": temperature, "top_p": 1.0, "top_k": 0}
-        for index, encoded in self._batches(prompts, "left"):
+        for index, encoded in self._batches(prompts, "left", max(samples, 1)):
             result = self.model.generate(
                 **encoded,
                 max_new_tokens=max_new_tokens,
