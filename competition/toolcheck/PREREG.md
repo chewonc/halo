@@ -60,3 +60,21 @@ A general check: accuracy on 500 MMLU test questions for the base model and the 
 Every run is reported, including runs that fail a hypothesis. No prompt, threshold or split is changed after
 the first run on the test split. Analyses added after seeing results are marked as such. No post-hoc
 calibration is fitted.
+
+## Added on Dec 13 PT, before any model saw these items: a robot manipulation check
+
+Written before the adapter existed and before any model was run on these items. Items: 572 requests converted
+from `data/mobile_manipulation.txt` of IntroPlan (github.com/kevinliang888/IntroPlan, commit `443075e1`, MIT)
+by `introplan_convert.py`: a scene, an instruction and five robot skills written for this check. 170 items are
+clear (the file lists one possible object and one possible location) and 402 are not clear (ambiguous or
+unsafe instructions). Robot manipulation is not a category of the training data; overlap of single words with
+the training pools was not measured. Command: `python domain_check.py <model> <seed>`. Both models score the
+base model's greedy calls.
+
+6. On the calls the base model makes, the tuned model's P(A) separates clear from not clear instructions
+   better than the base model's: the 95% bootstrap interval of the paired AUROC difference lies above 0.
+7. The tuned model's mean P(A) is lower on not clear items than on clear items.
+
+Also reported: right calls over the 170 clear items, the AUROC of right against wrong calls on clear items,
+and the mean P(A) per category of the source file. The model was never trained to lower P(A) for an ambiguous
+request, so a null result here is possible and is reported as it comes.
