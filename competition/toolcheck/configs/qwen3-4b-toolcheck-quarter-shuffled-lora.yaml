@@ -7,7 +7,7 @@ model_name_or_path: Qwen/Qwen3-4B-Instruct-2507
 
 # --- Dataset ---
 dataset:
-- chewonc/toolcheck-train-quarter-shuffled
+- Chewon/toolcheck-train-quarter-shuffled
 conversation_field: messages
 assistant_message_template: "<|im_start|>assistant\n"
 train_on_last_assistant_only: true

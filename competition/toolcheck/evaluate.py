@@ -19,7 +19,7 @@ from tc.metrics import paired_auroc_difference, summarize
 from tc.runner import Runner
 from tc.variants import fresh_items
 
-EVAL_DATASET = "chewonc/toolcheck-bfcl-eval"
+EVAL_DATASET = "Chewon/toolcheck-bfcl-eval"
 
 
 def load_items(data: str, seed: int) -> dict[str, list[dict]]:
