@@ -36,7 +36,6 @@ class Runner:
         self.base_id, self.adapter_id = resolve_base_model(model_id)
         self.batch_size = batch_size
         self.tokenizer = AutoTokenizer.from_pretrained(self.adapter_id or self.base_id)
-        self.tokenizer.padding_side = "left"
         if self.tokenizer.pad_token_id is None:
             self.tokenizer.pad_token = self.tokenizer.eos_token
         model = AutoModelForCausalLM.from_pretrained(self.base_id, dtype=torch.bfloat16).to("cuda")
@@ -61,12 +60,16 @@ class Runner:
             raise ValueError(f"each of {letters} must be one token for this tokenizer, got {ids}")
         return [tokens[0] for tokens in ids]
 
-    def _batches(self, prompts: list[str]):
+    def _batches(self, prompts: list[str], padding_side: str):
         order = sorted(range(len(prompts)), key=lambda i: len(prompts[i]))
         for start in range(0, len(order), self.batch_size):
             index = order[start : start + self.batch_size]
             encoded = self.tokenizer(
-                [prompts[i] for i in index], return_tensors="pt", padding=True, add_special_tokens=False
+                [prompts[i] for i in index],
+                return_tensors="pt",
+                padding=True,
+                padding_side=padding_side,
+                add_special_tokens=False,
             )
             yield index, encoded.to("cuda")
 
@@ -74,8 +77,10 @@ class Runner:
     def letter_probabilities(self, prompts: list[str], letters: tuple[str, ...]) -> list[list[float]]:
         """Next-token probability of each letter, renormalized over the letters."""
         ids, out = self.letter_ids(letters), [None] * len(prompts)
-        for index, encoded in self._batches(prompts):
-            logits = self.model(**encoded).logits[:, -1, ids].float()
+        # Padding on the right leaves every position before it untouched in a causal model, Mamba layers included.
+        for index, encoded in self._batches(prompts, "right"):
+            last = encoded.attention_mask.sum(1) - 1
+            logits = self.model(**encoded).logits[torch.arange(len(index)), last][:, ids].float()
             for i, row in zip(index, torch.softmax(logits, dim=-1).tolist(), strict=True):
                 out[i] = row
         return out
@@ -85,7 +90,7 @@ class Runner:
         """Greedy text and its mean token log-probability per prompt; with `samples`, that many sampled texts."""
         out = [None] * len(prompts)
         sampling = {"do_sample": True, "temperature": temperature, "top_p": 1.0, "top_k": 0}
-        for index, encoded in self._batches(prompts):
+        for index, encoded in self._batches(prompts, "left"):
             result = self.model.generate(
                 **encoded,
                 max_new_tokens=max_new_tokens,
