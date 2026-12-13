@@ -1,6 +1,6 @@
 # SFT - Qwen3-4B LoRA on a quarter of the toolcheck rows plus verdict rows from half of the robot scenes.
 # Loss is on the last assistant message only. One 48 GB GPU.
-# Launch: halo launch sft competition/toolcheck/configs/qwen3-4b-toolcheck-quarter-lora.yaml -n 1 --report_to=none
+# Launch: halo launch sft competition/toolcheck/configs/qwen3-4b-toolcheck-quarter-robot-lora.yaml -n 1 --report_to=none
 
 # --- Model ---
 model_name_or_path: Qwen/Qwen3-4B-Instruct-2507
