@@ -12,6 +12,7 @@ deterministic (no randomness). See REPORT.txt for the mapping and its limits.
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 from collections import Counter
 from pathlib import Path
@@ -132,10 +133,25 @@ def convert(rec: dict[str, str]) -> tuple[dict[str, Any] | None, str]:
     return item, ""
 
 
+def free_bin(item: dict[str, Any], task: str) -> dict[str, Any]:
+    """Make the bin optional; a gold bin stays only when the instruction names that bin."""
+    item = copy.deepcopy(item)
+    for tool in item["tools"]:
+        if tool["name"] == "dispose":
+            tool["parameters"]["required"] = ["object"]
+    gold = item["gold"]
+    if gold and gold["name"] == "dispose" and not any(word in task.lower() for word in BINS):
+        gold["args"]["bin"] = [*BINS, ""]
+    return item
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--raw", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--free-bin", action="store_true",
+                    help="second version: the bin of dispose is optional, and any bin is accepted "
+                         "unless the instruction names one")
     args = ap.parse_args()
 
     items, dropped, seen = [], Counter(), set()
@@ -144,6 +160,8 @@ def main() -> None:
         if item is None:
             dropped[reason] += 1
             continue
+        if args.free_bin:
+            item = free_bin(item, rec["Task"])
         key = json.dumps([item["request"], item["category"], item["gold"]], sort_keys=True)
         if key in seen:
             dropped["repeat of an earlier item (same request, category and gold)"] += 1

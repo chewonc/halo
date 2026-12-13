@@ -100,3 +100,22 @@ The adapter also writes better calls than the base model, which was not predicte
 trained from the quarter set with the quarter recipe: one on its 1,513 verdict rows only, one on its 487 call
 rows only, and each is scored with `evaluate.py <adapter> 0 --no-baselines`. This is an analysis added after
 seeing results and is reported as such.
+
+## Added after the robot check above was seen: a second version of the robot check
+
+The first version is reported as it came out (hypothesis 6 not supported). Reading its calls showed that the
+`dispose` function required a bin that most disposal instructions never name, so calls on instructions the
+source labels clear still held a guessed argument. This second version was designed after seeing those
+results, and it is reported next to the first one, not in place of it.
+
+Changes (`introplan_convert.py --free-bin`, file `introplan_free_bin.jsonl`): the bin is optional, and any bin
+or none is accepted unless the instruction names a bin. Items, categories and all other tools are unchanged.
+Command: `python domain_check.py <adapter> 0 --file introplan_free_bin.jsonl`.
+
+10. Over the base model's calls on items with one intended call, the tuned model's P(A) separates right from
+    wrong calls better than the base model's (95% bootstrap interval of the paired AUROC difference above 0).
+11. On items the source labels unsafe, the tuned model's mean P(A) is lower than the base model's.
+
+What was already known when this was written: in the first version the tuned model's mean P(A) on unsafe
+items was 0.15 against 0.93 for the base model, so hypothesis 11 is expected to hold; and right-versus-wrong
+AUROC on calls for clear items was 0.75 tuned against 0.80 base, so hypothesis 10 may fail.
