@@ -1,0 +1,55 @@
+# SFT — Nemotron 3 Nano 4B LoRA on toolcheck rows: verdict rows end in one letter, call rows in a call.
+# Loss is on the last assistant message only. One 48 GB GPU.
+# Launch: halo launch sft competition/toolcheck/configs/nemotron3-nano-4b-toolcheck-lora.yaml -n 1 --report_to=none
+
+# --- Model ---
+model_name_or_path: nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16
+pad_token: <unk>
+
+# --- Dataset ---
+dataset:
+- chewonc/toolcheck-train
+conversation_field: messages
+assistant_message_template: "<|im_start|>assistant\n<think></think>"
+train_on_last_assistant_only: true
+test_size: 0.02
+
+# --- LoRA ---
+use_peft: true
+lora_r: 32
+lora_alpha: 64
+lora_target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+- in_proj
+- out_proj
+
+# --- Training ---
+per_device_train_batch_size: 4
+per_device_eval_batch_size: 4
+gradient_accumulation_steps: 4
+num_train_epochs: 2.0
+learning_rate: 1.0e-04
+lr_scheduler_type: cosine
+warmup_steps: 32
+seed: 42
+
+# --- Sequence Length ---
+max_length: 3072
+
+# --- Output ---
+output_dir: checkpoints/nemotron3-nano-4b-toolcheck-lora
+eval_strategy: steps
+eval_steps: 200
+save_total_limit: 1
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 10
+logging_first_step: true
+log_decoded_samples: true
+report_to: none
+remove_unused_columns: false
+dataloader_num_workers: 2
