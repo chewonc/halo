@@ -38,6 +38,7 @@ seed: 42
 
 # --- Sequence Length ---
 max_length: 3072
+attn_implementation: sdpa
 
 # --- Output ---
 output_dir: checkpoints/qwen3-4b-toolcheck-lora
