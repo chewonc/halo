@@ -140,3 +140,16 @@ one adapter is trained with the quarter recipe. Commands:
 
 The robot rows are mostly A, so the adapter may only learn to say A on robot items; hypothesis 12 fails in
 that case. The submitted adapter is not changed by this run.
+
+## Added after the quarter-plus-robot run was seen: the same robot rows on the full training set
+
+The quarter-plus-robot adapter supported hypotheses 12 and 13. The same 377 robot rows are now added to the
+full 8,000 rows and one adapter is trained with the main recipe (`qwen3-4b-toolcheck-robot-lora.yaml`). It is
+scored with the same two commands, on the same held-out robot half and on BFCL (seed 0).
+
+14. On the held-out robot half the new adapter's right-versus-wrong AUROC is above the base model's (95%
+    bootstrap interval of the paired difference above 0).
+15. On the BFCL fixed test split its AUROC is not more than 0.02 below the main adapter's 0.904.
+
+Whether this adapter replaces the submitted one is decided by the participant; if it does, the choice is
+reported as made after seeing these results.
