@@ -87,12 +87,15 @@ def test_rewrites_keep_gold_consistent():
     assert fresh_items([ITEM, other], 7) != fresh_items([ITEM, other], 8)
 
 
-def _first_accepted(accepted: dict) -> dict:
-    """One concrete argument set from accepted-value lists, leaving out parameters whose first value is ""."""
+def _first_accepted(accepted: dict, required: list[str]) -> dict:
+    """One concrete argument set from accepted-value lists; an optional parameter whose first value is "" is left out."""
     out = {}
     for key, values in accepted.items():
-        if values[0] != "":
-            out[key] = _first_accepted(values[0]) if isinstance(values[0], dict) else values[0]
+        value = values[0] if values[0] != "" or key not in required else values[1]
+        if value == "":
+            continue
+        nested = isinstance(value, dict) and value and all(isinstance(v, list) for v in value.values())
+        out[key] = _first_accepted(value, []) if nested else value
     return out
 
 
@@ -101,6 +104,6 @@ def test_gold_answers_of_the_evaluation_pool_grade_as_correct():
     items = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
     assert len(items) >= 100
     for item in items:
-        args = _first_accepted(item["gold"]["args"])
         required = next(t for t in item["tools"] if t["name"] == item["gold"]["name"])["parameters"]["required"]
-        assert grade(parse_calls(render_call(Call(item["gold"]["name"], args))), item["gold"], required) == "A", item["id"]
+        call = Call(item["gold"]["name"], _first_accepted(item["gold"]["args"], required))
+        assert grade(parse_calls(render_call(call)), item["gold"], required) == "A", item["id"]

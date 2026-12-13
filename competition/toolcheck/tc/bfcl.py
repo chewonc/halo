@@ -44,8 +44,11 @@ def _to_item(row: dict, category: str, answer: dict | None) -> dict | None:
             return None
         ((name, args),) = answer["ground_truth"][0].items()
         gold = {"name": name, "args": args}
-        # A parameter with no accepted value at all can never be graded as right.
-        if name not in {t["name"] for t in tools} or any(not accepted for accepted in args.values()):
+        tool = next((t for t in tools if t["name"] == name), None)
+        # No call can be graded as right when a parameter accepts no value or a required one has no answer.
+        if tool is None or any(not accepted for accepted in args.values()):
+            return None
+        if any(parameter not in args for parameter in tool["parameters"]["required"]):
             return None
     return {
         "id": row["id"],
