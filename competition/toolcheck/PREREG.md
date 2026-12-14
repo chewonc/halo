@@ -171,3 +171,12 @@ Each is scored with `domain_check.py` on its own held-out half and with `evaluat
 18. Both adapters stay within 0.02 AUROC of the quarter adapter's 0.866 on the BFCL fixed test split.
 
 The submitted adapter does not change whatever these show.
+
+### Outcomes of hypotheses 16 to 18
+
+- 16, swapped split (150 held-out calls): base 0.678, tuned 0.723, difference +0.045, 95% interval -0.025 to
+  +0.117. Not supported.
+- 17, seed 7 (198 held-out calls): base 0.631, tuned 0.723, difference +0.091, 95% interval +0.024 to +0.157.
+  Supported.
+- 18: seed 7 reaches 0.867 on the BFCL fixed test, against 0.866. The swapped adapter's BFCL evaluation was
+  interrupted and queued again; its result is reported when it finishes.
