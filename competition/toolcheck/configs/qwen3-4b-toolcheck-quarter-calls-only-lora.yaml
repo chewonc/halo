@@ -1,4 +1,4 @@
-# SFT — Qwen3-4B LoRA on a quarter of the toolcheck rows (control): verdict rows end in one letter, call rows in a call.
+# SFT - Qwen3-4B LoRA on the call rows of the quarter set only (ablation added after results were seen).
 # Loss is on the last assistant message only. One 48 GB GPU.
 # Launch: halo launch sft competition/toolcheck/configs/qwen3-4b-toolcheck-quarter-calls-only-lora.yaml -n 1 --report_to=none
 
