@@ -48,7 +48,11 @@ full training command (without `--max_steps`) takes 67 minutes there; one evalua
 
 ## What it builds on
 
-Nothing.
+The idea of training a LoRA to label the model's own tool call comes from Vijayvargiya and Lokesh,
+arXiv 2608.10430 (https://arxiv.org/abs/2608.10430). No code, data or weights from that work were used. What is
+added here: a "should not call" verdict, calibration and execution-policy metrics on public BFCL, a same-cost
+comparison with four other confidence methods, label-shuffle and planted-assurance controls, and the transfer
+test on robot instructions.
 
 ## Limits
 
