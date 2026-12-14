@@ -178,5 +178,5 @@ The submitted adapter does not change whatever these show.
   +0.117. Not supported.
 - 17, seed 7 (198 held-out calls): base 0.631, tuned 0.723, difference +0.091, 95% interval +0.024 to +0.157.
   Supported.
-- 18: seed 7 reaches 0.867 on the BFCL fixed test, against 0.866. The swapped adapter's BFCL evaluation was
-  interrupted and queued again; its result is reported when it finishes.
+- 18: on the BFCL fixed test, seed 7 reaches 0.867 and the swapped-split adapter 0.871, against 0.866.
+  Supported for both. (The swapped adapter's first evaluation was interrupted and run again unchanged.)
