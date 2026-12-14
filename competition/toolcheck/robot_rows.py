@@ -26,13 +26,15 @@ def main() -> None:
     parser.add_argument("--calls", type=Path, required=True, help="the calls file domain_check.py wrote for those items")
     parser.add_argument("--base-rows", type=Path, required=True, help="training rows the robot rows are added to")
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--swap", action="store_true", help="train on the other half of the scenes and hold out this one")
     args = parser.parse_args()
 
     items = [json.loads(line) for line in args.items.read_text(encoding="utf-8").splitlines()]
     calls = {row["id"]: row["call"] for row in map(json.loads, args.calls.read_text(encoding="utf-8").splitlines())}
     halves = {"train": [], "test": []}
     for item in items:
-        halves[scene_half(item)].append(item)
+        half = scene_half(item)
+        halves[{"train": "test", "test": "train"}[half] if args.swap else half].append(item)
     rows, counts = [], Counter()
     for item in halves["train"]:
         if item["gold"] is None:

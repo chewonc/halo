@@ -153,3 +153,21 @@ scored with the same two commands, on the same held-out robot half and on BFCL (
 
 Whether this adapter replaces the submitted one is decided by the participant; if it does, the choice is
 reported as made after seeing these results.
+
+## Added after hypotheses 12 to 15 were seen: more evidence for the robot result
+
+The robot gain rests on one split of 196 calls and one training seed. Two more runs, with the quarter recipe:
+
+- Swapped split (`robot_rows.py --swap`): train on the 311 items that were held out (485 robot rows: 399 A,
+  81 C, 5 B), and hold out the 261 items that were used for training. Recipe
+  `qwen3-4b-toolcheck-quarter-robot-swap-lora.yaml`.
+- Second training seed: the quarter-plus-robot recipe as before, with `--seed=7`.
+
+Each is scored with `domain_check.py` on its own held-out half and with `evaluate.py <adapter> 0 --no-baselines`.
+
+16. Swapped split: on its held-out half the adapter's right-versus-wrong AUROC is above the base model's (95%
+    bootstrap interval of the paired difference above 0).
+17. Seed 7: on the original held-out half the same holds.
+18. Both adapters stay within 0.02 AUROC of the quarter adapter's 0.866 on the BFCL fixed test split.
+
+The submitted adapter does not change whatever these show.
