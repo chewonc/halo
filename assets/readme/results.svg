@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" role="img" aria-label="Wrong calls run drop from 19.7% to 13.5%; checking costs 186 s against 863 s for five samples">
+  <style>.t{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif}
+  .grow{transform-origin:left;animation:g 1.2s ease-out both}@keyframes g{from{transform:scaleX(0)}to{transform:scaleX(1)}}</style>
+  <rect width="1200" height="360" rx="20" fill="#fff" stroke="#e5e5ea"/>
+  <g class="t">
+    <text x="40" y="55" font-size="24" font-weight="700" fill="#1d1d1f">Wrong calls among the 80% it runs</text>
+    <text x="40" y="82" font-size="16" fill="#6e6e73">BFCL v4 fixed test, tools never seen in training</text>
+    <text x="40" y="140" font-size="18" fill="#1d1d1f">Base model</text>
+    <rect x="170" y="118" width="380" height="32" rx="6" fill="#8e8e93" class="grow"/><text x="560" y="141" font-size="18" font-weight="700" fill="#1d1d1f">19.7%</text>
+    <text x="40" y="195" font-size="18" fill="#1d1d1f">With LoRA</text>
+    <rect x="170" y="173" width="260" height="32" rx="6" fill="#c62828" class="grow"/><text x="440" y="196" font-size="18" font-weight="700" fill="#c62828">13.5%</text>
+    <text x="40" y="250" font-size="16" fill="#6e6e73">&#8722;31% wrong calls run. Confidence ranks right above wrong: AUROC 0.713 &#8594; 0.904.</text>
+
+    <text x="680" y="55" font-size="24" font-weight="700" fill="#1d1d1f">Time to check, one A40</text>
+    <text x="680" y="82" font-size="16" fill="#6e6e73">Same calls, same GPU</text>
+    <text x="680" y="140" font-size="18" fill="#1d1d1f">5 samples</text>
+    <rect x="810" y="118" width="300" height="32" rx="6" fill="#c7c7cc" class="grow"/><text x="1118" y="141" font-size="18" font-weight="700" fill="#1d1d1f">863 s</text>
+    <text x="680" y="195" font-size="18" fill="#1d1d1f">1 token</text>
+    <rect x="810" y="173" width="65" height="32" rx="6" fill="#0F4C81" class="grow"/><text x="885" y="196" font-size="18" font-weight="700" fill="#0F4C81">186 s</text>
+    <text x="680" y="250" font-size="16" fill="#6e6e73">4.6&#215; faster, and it ranks better (0.904 vs 0.692).</text>
+    <text x="40" y="320" font-size="15" fill="#8e8e93">Source: writeup sections 6 and 6.1. Proposing the calls takes 429 s for every method and is not counted.</text>
+  </g>
+</svg>

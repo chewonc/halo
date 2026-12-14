@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400" role="img" aria-label="Two-Cents-LoRA: a small model checks its own tool call with one token before running it">
+  <defs>
+    <style>
+      .t{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif}
+      .m{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+      .dot{animation:go 3.6s linear infinite}
+      @keyframes go{0%{transform:translateX(0);opacity:0}8%{opacity:1}92%{opacity:1}100%{transform:translateX(780px);opacity:0}}
+      .blink{animation:bl 3.6s ease-in-out infinite}
+      @keyframes bl{0%,55%{opacity:.25}65%,100%{opacity:1}}
+    </style>
+  </defs>
+  <rect width="1200" height="400" rx="24" fill="#f5f5f7"/>
+  <text x="60" y="92" class="t" font-size="50" font-weight="800" fill="#1d1d1f">Two-Cents-LoRA: Why Wouldn&#8217;t You?</text>
+  <text x="60" y="140" class="t" font-size="30" font-weight="500" fill="#3a3a3c"><tspan fill="#c62828" font-weight="800" font-size="40">&#8722;31%</tspan> wrong tool calls with <tspan fill="#c62828" font-weight="800" font-size="40">1</tspan> token</text>
+  <g class="t" font-size="20" font-weight="600">
+    <rect x="60" y="215" width="190" height="70" rx="14" fill="#fff" stroke="#d2d2d7"/><text x="155" y="257" text-anchor="middle" fill="#1d1d1f">User request</text>
+    <rect x="320" y="215" width="210" height="70" rx="14" fill="#fff" stroke="#d2d2d7"/><text x="425" y="248" text-anchor="middle" fill="#1d1d1f">Model writes</text><text x="425" y="272" text-anchor="middle" fill="#6e6e73" font-size="16" font-weight="500">a tool call</text>
+    <rect x="600" y="215" width="230" height="70" rx="14" fill="#0F4C81"/><text x="715" y="248" text-anchor="middle" fill="#fff">Same model checks it</text><text x="715" y="272" text-anchor="middle" fill="#cfe0f0" font-size="16" font-weight="500">reads 1 token: A / B / C / D</text>
+    <rect x="910" y="190" width="230" height="52" rx="12" fill="#fff" stroke="#2e7d32" stroke-width="2"/><text x="1025" y="223" text-anchor="middle" fill="#2e7d32">Sure &#8594; run it</text>
+    <rect x="910" y="258" width="230" height="52" rx="12" fill="#fff" stroke="#c62828" stroke-width="2" class="blink"/><text x="1025" y="291" text-anchor="middle" fill="#c62828" class="blink">Unsure &#8594; ask first</text>
+  </g>
+  <g stroke="#8e8e93" stroke-width="2" fill="none"><path d="M250 250H320"/><path d="M530 250H600"/><path d="M830 250L910 216"/><path d="M830 250L910 284"/></g>
+  <circle cx="90" cy="320" r="0" fill="#0F4C81"/>
+  <g class="dot"><circle cx="70" cy="320" r="6" fill="#0F4C81"/></g>
+  <line x1="70" y1="320" x2="850" y2="320" stroke="#d2d2d7" stroke-dasharray="4 6"/>
+  <text x="60" y="365" class="m" font-size="16" fill="#6e6e73">Qwen3-4B-Instruct-2507 + LoRA &#183; Halo SFT &#183; one A40 &#183; tested on tools it never saw (BFCL v4)</text>
+</svg>
