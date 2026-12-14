@@ -212,7 +212,7 @@ The full list is in Appendix E of the [writeup](https://huggingface.co/spaces/Ch
 
 <div align="center">
 
-<sub>Built for the <b>White Circle Halo Competition</b> (December 2026), post-training track, on the OSU College of Engineering HPC.</sub>
+<sub>Built for the <b>White Circle Halo Competition</b> (December 2026), post-training track, on one NVIDIA A40.</sub>
 
 <br>
 
